@@ -1,7 +1,7 @@
 # Knowledge & import files
 
 These are the ready-to-import data files for configuring the RefurbishedDirect tenant in
-Stella/Constel. See `../TENANT_SETUP.md` for the full step-by-step.
+Constel. See `../TENANT_SETUP.md` for the full step-by-step.
 
 | File | What it is | Import as |
 |---|---|---|
@@ -30,7 +30,7 @@ Enum values used in the file (define these fields as **enum** for faceted search
 - `touchscreen`: Yes, No
 
 > `ram`/`storage`/`screen`/`touchscreen` are normalized enum columns added on top of the raw
-> `ram_gb`/`ssd_gb`/`screen_size` so Stella can filter cleanly. The website itself is unaffected
+> `ram_gb`/`ssd_gb`/`screen_size` so the assistant can filter cleanly. The website itself is unaffected
 > (it reads `src/data/laptops.ts`, not this CSV).
 
 ## 2. `faq.csv` → EntityType `knowledge-article`

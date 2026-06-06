@@ -55,7 +55,7 @@ export default function PrototypeNotice() {
         <div className="px-6 py-5 space-y-3 text-sm text-gray-600 leading-relaxed">
           <p>
             You are viewing a <strong className="text-ink">demo / prototype</strong> of the RefurbishedDirect
-            website, built to showcase the Stella AI chat assistant.
+            website, built to showcase the chat assistant.
           </p>
           <ul className="space-y-1.5 list-disc pl-5 marker:text-brand">
             <li>Products, prices and stock are illustrative — not a real catalogue.</li>

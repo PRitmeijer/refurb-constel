@@ -1,5 +1,5 @@
 /**
- * Stella / Constel widget configuration.
+ * Chat assistant (Constel) widget configuration.
  *
  * Both values are read from build-time NEXT_PUBLIC_* env vars (inlined into the
  * client bundle) with a working demo default so the widget loads out of the box.

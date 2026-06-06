@@ -1,7 +1,7 @@
-# Creating a new Stella/Constel tenant — RefurbishedDirect demo
+# Creating a new Constel tenant — RefurbishedDirect demo
 
 This guide walks you, step by step, through standing up a **new tenant** (customer/organisation)
-on the Stella/Constel platform and wiring it to this demo website. It assumes **no prior
+on the Constel platform and wiring it to this demo website. It assumes **no prior
 knowledge** of the platform.
 
 > **Where things live**
@@ -194,7 +194,7 @@ Save and note the agent id.
 
 1. Dashboard → **Widgets** → **Create widget** → this creates a `WidgetApp` and returns the embed
    key **`wk_live_…`**. (This is the value the website needs.)
-2. Configure the **WidgetConfig** from `prompt.md` → "Stella widget configuration":
+2. Configure the **WidgetConfig** from `prompt.md` → "Chat widget configuration":
    branding (**primary color `#15AF97`**), greeting/fallback messages, home screen cards, greeting
    rules, proactive messages, page rules, and **`fullpage_url = /assistant`**.
 3. **Link the agent** to the widget (`PUT /api/widgets/{id}` with `{ "agent_id": "<id>" }`, or via

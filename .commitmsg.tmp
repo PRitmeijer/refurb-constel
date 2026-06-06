@@ -1,10 +1,6 @@
-Wire real Stella widget, absolute import URLs, enum facets
+Drop "Stella AI" branding; call it the chat assistant
 
-- Widget integration uses real key wk_live_… via src/lib/constel.ts
-  (key + CDN loader URL overridable through NEXT_PUBLIC_* env, with defaults)
-- knowledge/laptops.csv + data/laptops.csv: absolute https://refurb.constel.ai
-  image_url and product_url so card previews load inside constel.ai
-- Add normalized enum columns ram / storage / screen / touchscreen for
-  faceted search (website unaffected; it reads src/data/laptops.ts)
-- TENANT_SETUP.md: clarify domain is optional and hosted/shell tenant creation
-- Update prompt.md and knowledge/README.md enum docs
+- Prototype popup, README, prompt.md, TENANT_SETUP.md, knowledge/README.md,
+  .env.example and code comment now refer to "the chat assistant" / Constel
+- README: fix stale brand color (#15AF97), language (English) and counts
+- Keep functional NEXT_PUBLIC_STELLA_WIDGET_KEY var name and ~/projects/stella paths

@@ -1,7 +1,7 @@
-# RefurbishedDirect — Demo Website & Stella Configuration
+# RefurbishedDirect — Demo Website & Chat Assistant Configuration
 
 A 1-to-1 demo recreation of the RefurbishedDirect laptops overview page, built as an
-integration showcase for the **Stella AI chat assistant** (constel.ai). The website is
+integration showcase for the **chat assistant** (constel.ai). The website is
 visually and structurally identical to the original; the only difference is the added
 chat integration (floating widget + full-page chat on `/assistant`).
 
@@ -85,7 +85,7 @@ Each laptop is an **Entity (record)** of the type `laptop`. The extraction CSV
 - **`screen`**: `11.6 inch`, `13 inch`, `13.3 inch`, `14 inch`
 - **`touchscreen`**: `Yes`, `No`
 
-> `ram`/`storage`/`screen`/`touchscreen` are clean **enum** facets for filtered search in Stella.
+> `ram`/`storage`/`screen`/`touchscreen` are clean **enum** facets for filtered search in the assistant.
 > The numeric `ram_gb`/`ssd_gb` and the detailed `screen_size` text are kept alongside them for
 > display and numeric range sorting.
 
@@ -94,7 +94,7 @@ records are updated on re-import instead of duplicated.
 
 ---
 
-## Stella widget configuration
+## Chat widget configuration
 
 ### Branding
 
@@ -222,7 +222,7 @@ Context:
 8. **Test** page-specific behaviour on `/laptops`, `/laptops/:slug`, `/cart` and the full chat on `/assistant`.
 
 > For the full, concrete platform steps (creating the tenant, providers, RAG, agent and widget
-> in the Stella/Constel backend), see **`TENANT_SETUP.md`**.
+> in the Constel backend), see **`TENANT_SETUP.md`**.
 
 ### Embed snippet
 
