@@ -20,10 +20,18 @@ Columns map 1:1 to the `laptop` field keys documented in `../prompt.md`.
 4. Set **`external_id` = `slug`** so re-imports update instead of duplicate.
 5. Confirm → a Celery task imports the records. Verify the count (10).
 
-Enum values used in the file:
+Enum values used in the file (define these fields as **enum** for faceted search):
 - `brand`: Apple, Dell, HP, Lenovo, Microsoft
 - `os`: Windows 11, Windows 11 Pro, macOS Ventura 13.0, macOS Sonoma 14.0, macOS Sequoia 15.0, Chrome OS
 - `cosmetic_state`: Good, Very good, Excellent, Refurbished by manufacturer, New
+- `ram`: 4GB, 8GB, 16GB
+- `storage`: 32GB SSD, 256GB SSD
+- `screen`: 11.6 inch, 13 inch, 13.3 inch, 14 inch
+- `touchscreen`: Yes, No
+
+> `ram`/`storage`/`screen`/`touchscreen` are normalized enum columns added on top of the raw
+> `ram_gb`/`ssd_gb`/`screen_size` so Stella can filter cleanly. The website itself is unaffected
+> (it reads `src/data/laptops.ts`, not this CSV).
 
 ## 2. `faq.csv` → EntityType `knowledge-article`
 

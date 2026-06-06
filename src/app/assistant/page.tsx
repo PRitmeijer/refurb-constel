@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CONSTEL_WIDGET_KEY } from '@/lib/constel';
 
 export const metadata: Metadata = {
   title: 'Laptop selection guide — AI assistant',
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default function AssistantPage() {
-  const hasWidget = !!process.env.NEXT_PUBLIC_STELLA_WIDGET_KEY;
+  const hasWidget = !!CONSTEL_WIDGET_KEY;
 
   return (
     <div className="flex flex-col bg-white overflow-hidden" style={{ height: 'calc(100dvh - 105px)' }}>

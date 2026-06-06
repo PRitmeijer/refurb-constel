@@ -72,6 +72,18 @@ This creates superuser **`admin` / `admin`**. Dashboard: <http://localhost:3000>
 
 Pick **one** of the following. The CLI is the most reliable for ops.
 
+> **Is a domain required? No — not for a widget demo.**
+> - **Dashboard / Admin API**: `domain` is **optional** (`domain: str | None = None`). Leave it
+>   blank; the tenant, schema, default `WidgetConfig` and embedding provider are still created.
+> - **CLI `create_tenant`**: `--domain` is a **required** argument there (it always writes a
+>   `Domain` row), so pass any placeholder if you use the CLI.
+> - On a hosted instance like **app.constel.ai**, tenants are resolved by your **login** (owner
+>   user → tenant) for the dashboard and by the **widget key** (`wk_live_…`) for the embedded chat
+>   — never by a per-tenant domain. A `Domain` is only needed if you want this tenant to have its
+>   own dedicated hostname (e.g. `refurbisheddirect.app.constel.ai`) via Host-header routing.
+> - On **app.constel.ai you don't run the CLI yourself** — create the tenant from the hosted
+>   dashboard exactly like your existing one and leave the domain field empty.
+
 ### Option A — CLI management command (recommended)
 
 ```bash
@@ -93,8 +105,8 @@ POST http://localhost:8000/admin/api/tenants
 {
   "name": "RefurbishedDirect",
   "slug": "refurbisheddirect",
-  "domain": "refurbisheddirect.localhost",
   "owner_username": "admin"
+  // "domain" is optional — omit it for a hosted/widget-only demo
 }
 ```
 

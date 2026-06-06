@@ -51,8 +51,12 @@ Each laptop is an **Entity (record)** of the type `laptop`. The extraction CSV
 | `processor` | Processor | text | yes | yes |
 | `processor_family` | Processor family | text | no | no |
 | `ram_gb` | Memory (GB) | number | yes | no |
+| `ram` | Memory | enum | no | no |
 | `ssd_gb` | Storage SSD (GB) | number | yes | no |
+| `storage` | Storage | enum | no | no |
 | `screen_size` | Screen size | text | yes | no |
+| `screen` | Screen | enum | no | no |
+| `touchscreen` | Touchscreen | enum | no | no |
 | `resolution` | Resolution | text | no | no |
 | `gpu` | Graphics card | text | no | no |
 | `keyboard` | Keyboard layout | text | no | no |
@@ -76,6 +80,14 @@ Each laptop is an **Entity (record)** of the type `laptop`. The extraction CSV
 - **`brand`**: `Apple`, `Dell`, `HP`, `Lenovo`, `Microsoft`
 - **`os`**: `Windows 11`, `Windows 11 Pro`, `macOS Ventura 13.0`, `macOS Sonoma 14.0`, `macOS Sequoia 15.0`, `Chrome OS`
 - **`cosmetic_state`**: `Good`, `Very good`, `Excellent`, `Refurbished by manufacturer`, `New`
+- **`ram`**: `4GB`, `8GB`, `16GB`
+- **`storage`**: `32GB SSD`, `256GB SSD`
+- **`screen`**: `11.6 inch`, `13 inch`, `13.3 inch`, `14 inch`
+- **`touchscreen`**: `Yes`, `No`
+
+> `ram`/`storage`/`screen`/`touchscreen` are clean **enum** facets for filtered search in Stella.
+> The numeric `ram_gb`/`ssd_gb` and the detailed `screen_size` text are kept alongside them for
+> display and numeric range sorting.
 
 `slug_field_key`: `slug` · Choose `name` or `slug` as the `external_id` column on import so
 records are updated on re-import instead of duplicated.

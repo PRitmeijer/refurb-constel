@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { useCart } from '@/components/CartProvider';
 import { getLaptopBySlug, laptops } from '@/data/laptops';
+import { CONSTEL_WIDGET_KEY, CONSTEL_WIDGET_SRC } from '@/lib/constel';
 
 declare global {
   interface Window {
@@ -40,7 +41,7 @@ export default function ConstelIntegration() {
   const isAssistPage = pathname === '/assistant';
 
   useEffect(() => {
-    const key = process.env.NEXT_PUBLIC_STELLA_WIDGET_KEY;
+    const key = CONSTEL_WIDGET_KEY;
     if (!key) return;
 
     try {
@@ -90,7 +91,7 @@ export default function ConstelIntegration() {
     });
 
     const script = document.createElement('script');
-    script.src = 'https://cdn.constel.ai/widget.js';
+    script.src = CONSTEL_WIDGET_SRC;
     script.dataset.constelKey = key;
     if (isAssistPage) {
       // Render the chat full-size into the page container and hide the
