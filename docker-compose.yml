@@ -1,0 +1,14 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # From .env or host; inlined at build time (Next.js NEXT_PUBLIC_*)
+        NEXT_PUBLIC_STELLA_WIDGET_KEY: ${NEXT_PUBLIC_STELLA_WIDGET_KEY}
+    pull_policy: build
+    ports:
+      - "3002:3000"
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
