@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useCart } from '@/components/CartProvider';
 import { getLaptopBySlug, laptops } from '@/data/laptops';
 import { CONSTEL_WIDGET_KEY, CONSTEL_WIDGET_SRC } from '@/lib/constel';
@@ -21,19 +21,40 @@ interface ConstelActionPayload {
     title?: string;
     name?: string;
     quantity?: number;
+    product_url?: string;
+    url?: string;
   };
+}
+
+/** Resolve a chat payload to a same-origin path for SPA navigation. */
+function resolveProductPath(data: ConstelActionPayload['data']): string | null {
+  const slug = data.slug ?? data.id;
+  if (slug && getLaptopBySlug(slug)) return `/laptops/${slug}`;
+
+  const raw = data.product_url ?? data.url;
+  if (raw) {
+    try {
+      return new URL(raw, window.location.origin).pathname;
+    } catch {
+      if (raw.startsWith('/')) return raw;
+    }
+  }
+  return null;
 }
 
 export default function ConstelIntegration() {
   const { addItem, notifyCartAdd } = useCart();
   const pathname = usePathname();
+  const router = useRouter();
   const scriptRef = useRef<HTMLScriptElement | null>(null);
 
   const addItemRef = useRef(addItem);
   const notifyCartAddRef = useRef(notifyCartAdd);
+  const routerRef = useRef(router);
   useEffect(() => {
     addItemRef.current = addItem;
     notifyCartAddRef.current = notifyCartAdd;
+    routerRef.current = router;
   });
 
   // The dedicated full-page chat lives at /assistant and renders the widget
@@ -84,6 +105,12 @@ export default function ConstelIntegration() {
           const quantity = data.quantity ?? 1;
           addItemRef.current(product, quantity);
           notifyCartAddRef.current(product, quantity);
+        } else if (action === 'view_product' || action === 'open_product') {
+          const path = resolveProductPath(data);
+          if (path) routerRef.current.push(path);
+          else console.warn('[Constel] view_product: could not resolve path', data);
+        } else if (action === 'go_to_cart' || action === 'view_cart' || action === 'checkout') {
+          routerRef.current.push('/cart');
         }
       } catch (e) {
         console.error('[Constel] Error handling action:clicked event:', e);

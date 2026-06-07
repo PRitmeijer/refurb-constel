@@ -12,7 +12,7 @@ export default function AssistantPage() {
   const hasWidget = !!CONSTEL_WIDGET_KEY;
 
   return (
-    <div className="flex flex-col bg-white overflow-hidden" style={{ height: 'calc(100dvh - 105px)' }}>
+    <div className="flex flex-col bg-white overflow-hidden h-[calc(100dvh_-_104px)] md:h-[calc(100dvh_-_184px)]">
       {/* Custom header */}
       <div className="border-b border-gray-100 px-5 py-3.5 flex items-center gap-3 shrink-0">
         <div className="w-9 h-9 rounded-full bg-brand/10 flex items-center justify-center">
@@ -21,7 +21,7 @@ export default function AssistantPage() {
           </svg>
         </div>
         <div className="flex-1">
-          <h1 className="text-sm font-semibold text-ink leading-tight">Lotte — Laptop selection guide</h1>
+          <h1 className="text-sm font-semibold text-ink leading-tight">Laptop advisor</h1>
           <p className="text-xs text-gray-500">
             Welcome to RefurbishedDirect! Tell me what you&apos;ll use the laptop for and I&apos;ll help you make the best choice.
           </p>

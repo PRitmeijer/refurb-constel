@@ -1,6 +1,0 @@
-Drop "Stella AI" branding; call it the chat assistant
-
-- Prototype popup, README, prompt.md, TENANT_SETUP.md, knowledge/README.md,
-  .env.example and code comment now refer to "the chat assistant" / Constel
-- README: fix stale brand color (#15AF97), language (English) and counts
-- Keep functional NEXT_PUBLIC_STELLA_WIDGET_KEY var name and ~/projects/stella paths

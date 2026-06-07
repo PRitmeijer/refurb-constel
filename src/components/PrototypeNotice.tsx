@@ -3,15 +3,32 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Full-screen prototype disclaimer shown once per full page load.
- * It mounts with the app, so it appears on every hard reload but not on
- * client-side (SPA) navigations between pages.
+ * Demo-website disclaimer. Shown at most once per session, and re-shown only
+ * after the suppression window (2 hours) has elapsed — so reloads and SPA
+ * navigations within that window don't nag the visitor.
  */
+const STORAGE_KEY = 'rd-demo-notice-seen-at';
+const SUPPRESS_MS = 2 * 60 * 60 * 1000; // 2 hours
+
 export default function PrototypeNotice() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    setOpen(true);
+    let seenAt = 0;
+    try {
+      seenAt = Number(window.localStorage.getItem(STORAGE_KEY)) || 0;
+    } catch {
+      seenAt = 0;
+    }
+
+    if (Date.now() - seenAt > SUPPRESS_MS) {
+      setOpen(true);
+      try {
+        window.localStorage.setItem(STORAGE_KEY, String(Date.now()));
+      } catch {
+        /* storage unavailable — show once for this load */
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -48,13 +65,13 @@ export default function PrototypeNotice() {
             </svg>
           </div>
           <h2 id="prototype-title" className="font-heading text-lg font-bold text-white">
-            This is a prototype
+            This is a demo website
           </h2>
         </div>
 
         <div className="px-6 py-5 space-y-3 text-sm text-gray-600 leading-relaxed">
           <p>
-            You are viewing a <strong className="text-ink">demo / prototype</strong> of the RefurbishedDirect
+            You are viewing a <strong className="text-ink">demo</strong> of the RefurbishedDirect
             website, built to showcase the chat assistant.
           </p>
           <ul className="space-y-1.5 list-disc pl-5 marker:text-brand">

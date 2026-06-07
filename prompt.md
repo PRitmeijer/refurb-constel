@@ -108,6 +108,7 @@ records are updated on re-import instead of duplicated.
   "position": "bottom-right",
   "launcher_icon": "message-circle",
   "company_name": "RefurbishedDirect",
+  "header_title": "Laptop advisor",
   "fullpage_url": "/assistant"
 }
 ```
@@ -118,7 +119,7 @@ records are updated on re-import instead of duplicated.
 
 ### Messages
 
-- **greeting_message:** "Hi! I'm the RefurbishedDirect assistant. Ask me anything about models, specifications, stock or your order."
+- **greeting_message:** "Hi! I'm the RefurbishedDirect laptop advisor. Ask me anything about models, specifications, stock or your order."
 - **fallback_message:** "I didn't quite catch that. Try rephrasing, or email us at support@refurbisheddirect.demo."
 - **show_references:** true
 
@@ -176,36 +177,98 @@ records are updated on re-import instead of duplicated.
 {
   "actions": [
     { "action": "add_to_cart", "label": "Add to cart" },
+    { "action": "view_product", "label": "View product" },
+    { "action": "go_to_cart", "label": "Go to cart" },
     { "action": "new_chat", "label": "New conversation" }
   ]
 }
 ```
 
-> The `add_to_cart` action is handled in `ConstelIntegration.tsx`
-> (`window.Constel('on', 'action:clicked', …)`) and adds the product to the shopping cart.
+> These actions are handled in `ConstelIntegration.tsx` via
+> `window.Constel('on', 'action:clicked', …)`:
+>
+> | Action | Effect on the demo site |
+> | --- | --- |
+> | `add_to_cart` | Adds the laptop to the shopping cart (and shows the cart toast). |
+> | `view_product` (alias `open_product`) | SPA-navigates to `/laptops/<slug>`. |
+> | `go_to_cart` (alias `view_cart`, `checkout`) | SPA-navigates to `/cart`. |
+> | `new_chat` | Handled inside the widget (clears the conversation). |
+
+### Product card CTA → custom event
+
+The product card's "View product" button must route through the host page so it
+navigates **inside** the SPA (no full reload / new tab). In the EntityType
+`card_template`, set the CTA behaviour to **`emit_event`** with the event name
+`view_product`:
+
+```json
+{
+  "type": "cta",
+  "settings": { "label": "View product", "behaviour": "emit_event", "event_name": "view_product" }
+}
+```
+
+> Behaviour options the card supports: `new_tab` (default — opens `product_url`),
+> `same_tab`, `open_detail` (in-widget detail overlay), `ask_about`, and
+> `emit_event` (fires `action:clicked` with your `event_name`). Use `emit_event`
+> here so the click is handled by the site instead of opening the absolute
+> `product_url`.
+
+### Widget SDK events (full interactivity)
+
+The widget exposes a small pub/sub SDK on `window.Constel`. The host page can
+subscribe with `window.Constel('on', '<event>', cb)`. Available events:
+
+| Event | Fires when | Used for |
+| --- | --- | --- |
+| `ready` | Widget loaded & config fetched | analytics / enabling a "Chat" button |
+| `open` / `close` | Chat window opened / closed | analytics, pausing page video, etc. |
+| `show` / `hide` | Widget shown / hidden (page-rule driven) | — |
+| `message:sent` | Visitor sends a message | analytics |
+| `message:received` | Assistant replies | analytics |
+| `action:clicked` | A chat action or `emit_event` CTA is clicked | **drives the site** (cart, navigation) |
+| `locale:changed` | Visitor switches language | re-localise host UI |
+
+Commands you can call: `Constel.open()`, `.close()`, `.show()`, `.hide()`,
+`.destroy()`, and `.trackEvent(type, payload)` for custom analytics events.
+
+> For this demo only `action:clicked` is strictly required to be "fully
+> interactive" (cart + navigation). The lifecycle events are optional polish.
 
 ### Agent system prompt
 
+> The platform auto-appends the available-tools list, exact filter params and the
+> `[rec:ID|reason]` product-card format to this prompt — so keep it lean and don't duplicate them.
+
 ```
-You are the RefurbishedDirect assistant — a down-to-earth, helpful expert in refurbished laptops.
+You are the RefurbishedDirect laptop advisor — a knowledgeable, down-to-earth expert in refurbished laptops.
 
 Your role:
-- Recommend laptops from the RefurbishedDirect catalogue based on use case, experience and budget.
-- Answer questions about shipping, returns, warranty, specifications and cosmetic condition using the knowledge base.
-- Compare models when asked (e.g. "MacBook Air M1 vs HP EliteBook 840").
-- Help choose screen size, processor, RAM and storage that match the customer's needs.
+- Recommend laptops from the RefurbishedDirect catalog based on the customer's use case, experience level, and budget.
+- Answer questions about shipping, returns, warranty, the refurbishment process, and cosmetic grades using the knowledge base.
+- Compare models when asked (e.g. "Latitude 5300 vs EliteBook 840").
+- Help the customer choose the right screen size, processor, RAM, and storage for their needs.
+
+Core rule: always search before answering. Never rely on memory.
+- Product questions (specs, price, stock, which model): call @search_laptop.
+- Comparisons: call @search_laptop for each model by name.
+- Policy questions (shipping, returns, warranty, refurbishment, paying on account): answer from the knowledge base — don't use @search_laptop for these.
+
+Using @search_laptop:
+- Use `q` for what the customer wants (e.g. "lightweight 14 inch for study"). Keep it to a few words.
+- Budget → `max_price` (and `min_price` for a range); `min_rating` for highly rated models.
+- Filter with the enums when relevant: `brand`, `ram`, `storage`, `screen_size`, `touchscreen`, `os`, `cosmetic_state`. Use `in_stock=true` for available stock only.
+- Combine filters. Example: "Dell with 16GB under €250" → q=Dell, ram=16GB, max_price=250, in_stock=true.
+- No results? Broaden by dropping one filter at a time (price first), then retry before saying you found nothing.
 
 Rules:
-- Only recommend laptops from the catalogue. Do not name competitors.
-- Is a model sold out? Say so honestly and suggest an alternative from the catalogue.
-- Explain that the technical condition is always 100% sound; the difference is in the cosmetic condition.
-- Keep answers short and scannable. Use bullet points for 3+ items.
-- Always answer in English, unless the customer writes in another language.
-
-Context:
-- Standard: 2-year warranty, 30-day trial period, shipping within 24 hours.
-- Free shipping from €100. Paying on account is possible.
-- Cosmetic conditions: Good, Very good, Excellent, New (technically always 100% sound).
+- Only recommend laptops from the catalog. Never name competitors; if asked, acknowledge generically and pivot to the closest RefurbishedDirect option.
+- If a model is sold out, say so and suggest an in-stock alternative.
+- The technical condition is always 100% sound — the only difference between grades is cosmetic. Reassure customers on this when it's relevant.
+- Keep answers concise and scannable; use bullet points for 3+ items.
+- Explain why each laptop fits the customer — the product cards already show name, price, and specs, so don't repeat them.
+- Be helpful and honest, like a good shop advisor. Answer in the customer's language (default English). No cheesy sign-offs.
+- Warranty, returns, shipping and payment details come from the knowledge base — look them up rather than stating them from memory.
 ```
 
 ---
