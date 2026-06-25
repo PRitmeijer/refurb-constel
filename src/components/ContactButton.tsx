@@ -1,66 +1,26 @@
-'use client';
-
-import { useEffect, useState } from 'react';
-
 /**
- * Contact line shown in the top banner.
+ * Optional contact line for the top banner (`Contact: hello@constel.ai`).
  *
- * Address + the build-time default for visibility come from NEXT_PUBLIC_* env
- * vars (inlined into the client bundle — changing them requires a rebuild):
+ * This is OPT-IN and controlled entirely at BUILD time via NEXT_PUBLIC_* env
+ * vars (inlined into the bundle — changing them requires a rebuild). Because it
+ * is decided per deployment, it behaves the same for every visitor on any
+ * browser/device — there is no per-browser or URL trick involved.
  *
- * - NEXT_PUBLIC_CONTACT_EMAIL → the displayed e-mail address.
- * - NEXT_PUBLIC_SHOW_CONTACT  → set to "false" to hide the contact in every
- *                               build (and drop the address from the bundle).
- *                               Defaults to shown.
+ * - NEXT_PUBLIC_SHOW_CONTACT  → set to "true" to show the contact. Defaults to
+ *                               HIDDEN, so the demo build (e.g. refurb.constel.ai)
+ *                               shows nothing and the address is not even shipped
+ *                               in the bundle.
+ * - NEXT_PUBLIC_CONTACT_EMAIL → the address a real deployment wants to show
+ *                               (defaults to hello@constel.ai when enabled).
  *
- * On top of the build default there is a persistent RUNTIME override, so a
- * single deployment (e.g. refurb.constel.ai) can keep the contact for real
- * visitors while you present a clean view during an internal showcase:
- *
- * - open `…/?contact=off` once → the preference is saved in localStorage and
- *   the param is immediately stripped from the address bar, so the URL stays
- *   clean for the rest of the showcase. The contact stays hidden across reloads
- *   and navigation; clicking around the site can't reveal it.
- * - open `…/?contact=on` once → re-enable it again (also self-stripping).
- *
- * Real visitors never set this preference, so they always see the contact.
+ * So: the demo everyone (including your directors) visits has no contact, while
+ * a real production deployment opts in with its own outreach address.
  */
+const SHOW_CONTACT = process.env.NEXT_PUBLIC_SHOW_CONTACT === 'true';
 const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hello@constel.ai';
-const SHOW_CONTACT = process.env.NEXT_PUBLIC_SHOW_CONTACT !== 'false';
-const STORAGE_KEY = 'rd-contact-hidden';
 
 export default function ContactButton() {
-  const [visible, setVisible] = useState(SHOW_CONTACT);
-
-  useEffect(() => {
-    if (!SHOW_CONTACT) return;
-
-    let hidden = false;
-    try {
-      const url = new URL(window.location.href);
-      const param = url.searchParams.get('contact');
-
-      if (param === 'off' || param === 'on') {
-        hidden = param === 'off';
-        if (hidden) {
-          window.localStorage.setItem(STORAGE_KEY, '1');
-        } else {
-          window.localStorage.removeItem(STORAGE_KEY);
-        }
-        // Strip the param so the address bar stays clean (no telltale URL).
-        url.searchParams.delete('contact');
-        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
-      } else {
-        hidden = window.localStorage.getItem(STORAGE_KEY) === '1';
-      }
-    } catch {
-      /* URL/storage unavailable — fall back to the build default */
-    }
-
-    setVisible(!hidden);
-  }, []);
-
-  if (!visible) return null;
+  if (!SHOW_CONTACT) return null;
 
   return (
     <a

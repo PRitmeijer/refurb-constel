@@ -6,7 +6,9 @@ services:
       args:
         # From .env or host; inlined at build time (Next.js NEXT_PUBLIC_*)
         NEXT_PUBLIC_STELLA_WIDGET_KEY: ${NEXT_PUBLIC_STELLA_WIDGET_KEY}
-        NEXT_PUBLIC_SHOW_CONTACT: ${NEXT_PUBLIC_SHOW_CONTACT:-true}
+        # Opt-in banner contact: default OFF so the demo shows no address.
+        # A real deployment sets these to enable its own outreach address.
+        NEXT_PUBLIC_SHOW_CONTACT: ${NEXT_PUBLIC_SHOW_CONTACT:-false}
         NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-hello@constel.ai}
     pull_policy: build
     ports:

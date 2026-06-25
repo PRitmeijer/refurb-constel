@@ -221,22 +221,20 @@ cp .env.example .env
 NEXT_PUBLIC_STELLA_WIDGET_KEY=wk_live_…   # the key from Phase 6
 ```
 
-Optional banner contact (shown as `Contact: hello@constel.ai` in the top banner):
+Optional banner contact (shown as `Contact: hello@constel.ai` in the top banner). It is
+**opt-in** and decided at **build time**, so it behaves identically for every visitor on
+any browser/device — there is no per-browser or URL trick:
 
 ```bash
-NEXT_PUBLIC_SHOW_CONTACT=true             # default; keep "true" so the live site has an outreach address
-NEXT_PUBLIC_CONTACT_EMAIL=hello@constel.ai # override the displayed address
+NEXT_PUBLIC_SHOW_CONTACT=true              # opt in; defaults to HIDDEN when unset
+NEXT_PUBLIC_CONTACT_EMAIL=hello@constel.ai # the address to show
 ```
 
-- `NEXT_PUBLIC_SHOW_CONTACT=false` hides the contact in **every** build and drops the
-  address from the shipped bundle (build-time, so rebuild after changing it).
-- To keep the contact for real visitors on a single deployment (e.g. `refurb.constel.ai`)
-  but present a **clean view during an internal showcase**, leave it `true` and open the
-  site once with `?contact=off`. The preference is saved in `localStorage` and the param
-  is **immediately stripped from the address bar**, so the URL stays clean for the rest of
-  the showcase (no telltale `?contact=off`). It persists across reloads and navigation, so
-  clicking around the site can't reveal the contact. Open `?contact=on` once to re-enable
-  it. Real visitors never set this, so they always see the contact.
+- **Default (unset / `false`):** no contact is rendered and the address is not shipped in
+  the bundle. The demo build (e.g. `refurb.constel.ai`) shows nothing — so directors or
+  anyone else visiting it on their own browser never see a contact.
+- **Real deployment:** set `NEXT_PUBLIC_SHOW_CONTACT=true` and `NEXT_PUBLIC_CONTACT_EMAIL`
+  to that site's own outreach address. Because it is build-time, rebuild after changing it.
 
 - Local dev: `npm run dev` → <http://localhost:3000/laptops>.
 - Docker: rebuild the image (the key is inlined at **build** time — a restart is not enough):
