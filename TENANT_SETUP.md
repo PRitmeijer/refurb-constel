@@ -232,9 +232,11 @@ NEXT_PUBLIC_CONTACT_EMAIL=hello@constel.ai # override the displayed address
   address from the shipped bundle (build-time, so rebuild after changing it).
 - To keep the contact for real visitors on a single deployment (e.g. `refurb.constel.ai`)
   but present a **clean view during an internal showcase**, leave it `true` and open the
-  site once with `?contact=off`. That hides it for the rest of the browser session only
-  (persists across navigation, resets when the tab is closed); `?contact=on` re-enables it.
-  Real visitors are unaffected.
+  site once with `?contact=off`. The preference is saved in `localStorage` and the param
+  is **immediately stripped from the address bar**, so the URL stays clean for the rest of
+  the showcase (no telltale `?contact=off`). It persists across reloads and navigation, so
+  clicking around the site can't reveal the contact. Open `?contact=on` once to re-enable
+  it. Real visitors never set this, so they always see the contact.
 
 - Local dev: `npm run dev` → <http://localhost:3000/laptops>.
 - Docker: rebuild the image (the key is inlined at **build** time — a restart is not enough):

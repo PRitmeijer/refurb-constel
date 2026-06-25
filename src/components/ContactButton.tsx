@@ -13,18 +13,21 @@ import { useEffect, useState } from 'react';
  *                               build (and drop the address from the bundle).
  *                               Defaults to shown.
  *
- * On top of the build default there is a per-session RUNTIME override, so a
+ * On top of the build default there is a persistent RUNTIME override, so a
  * single deployment (e.g. refurb.constel.ai) can keep the contact for real
  * visitors while you present a clean view during an internal showcase:
  *
- * - open `…/?contact=off` once → contact hidden for the rest of the browser
- *   session (persisted in sessionStorage, survives navigation, resets when the
- *   tab is closed).
- * - open `…/?contact=on` → re-enable it again.
+ * - open `…/?contact=off` once → the preference is saved in localStorage and
+ *   the param is immediately stripped from the address bar, so the URL stays
+ *   clean for the rest of the showcase. The contact stays hidden across reloads
+ *   and navigation; clicking around the site can't reveal it.
+ * - open `…/?contact=on` once → re-enable it again (also self-stripping).
+ *
+ * Real visitors never set this preference, so they always see the contact.
  */
 const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hello@constel.ai';
 const SHOW_CONTACT = process.env.NEXT_PUBLIC_SHOW_CONTACT !== 'false';
-const SESSION_KEY = 'rd-contact-hidden';
+const STORAGE_KEY = 'rd-contact-hidden';
 
 export default function ContactButton() {
   const [visible, setVisible] = useState(SHOW_CONTACT);
@@ -34,14 +37,21 @@ export default function ContactButton() {
 
     let hidden = false;
     try {
-      const param = new URLSearchParams(window.location.search).get('contact');
-      if (param === 'off') {
-        hidden = true;
-        window.sessionStorage.setItem(SESSION_KEY, '1');
-      } else if (param === 'on') {
-        window.sessionStorage.removeItem(SESSION_KEY);
+      const url = new URL(window.location.href);
+      const param = url.searchParams.get('contact');
+
+      if (param === 'off' || param === 'on') {
+        hidden = param === 'off';
+        if (hidden) {
+          window.localStorage.setItem(STORAGE_KEY, '1');
+        } else {
+          window.localStorage.removeItem(STORAGE_KEY);
+        }
+        // Strip the param so the address bar stays clean (no telltale URL).
+        url.searchParams.delete('contact');
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
       } else {
-        hidden = window.sessionStorage.getItem(SESSION_KEY) === '1';
+        hidden = window.localStorage.getItem(STORAGE_KEY) === '1';
       }
     } catch {
       /* URL/storage unavailable — fall back to the build default */
