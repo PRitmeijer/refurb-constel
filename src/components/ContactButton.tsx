@@ -1,8 +1,21 @@
 'use client';
 
-const CONTACT_EMAIL = 'hello@constel.ai';
+/**
+ * Contact line shown in the top banner.
+ *
+ * Visibility and address are controlled by build-time NEXT_PUBLIC_* env vars
+ * (inlined into the client bundle — changing them requires a rebuild):
+ *
+ * - NEXT_PUBLIC_SHOW_CONTACT  → set to "false" to hide the contact entirely
+ *                               (e.g. when showcasing the demo). Defaults to shown.
+ * - NEXT_PUBLIC_CONTACT_EMAIL → override the displayed e-mail address.
+ */
+const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hello@constel.ai';
+const SHOW_CONTACT = process.env.NEXT_PUBLIC_SHOW_CONTACT !== 'false';
 
 export default function ContactButton() {
+  if (!SHOW_CONTACT) return null;
+
   return (
     <a
       href={`mailto:${CONTACT_EMAIL}`}

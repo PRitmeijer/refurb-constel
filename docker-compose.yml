@@ -6,6 +6,8 @@ services:
       args:
         # From .env or host; inlined at build time (Next.js NEXT_PUBLIC_*)
         NEXT_PUBLIC_STELLA_WIDGET_KEY: ${NEXT_PUBLIC_STELLA_WIDGET_KEY}
+        NEXT_PUBLIC_SHOW_CONTACT: ${NEXT_PUBLIC_SHOW_CONTACT:-true}
+        NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-hello@constel.ai}
     pull_policy: build
     ports:
       - "3002:3000"

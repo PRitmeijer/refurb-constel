@@ -221,6 +221,16 @@ cp .env.example .env
 NEXT_PUBLIC_STELLA_WIDGET_KEY=wk_live_…   # the key from Phase 6
 ```
 
+Optional banner contact (shown as `Contact: hello@constel.ai` in the top banner):
+
+```bash
+NEXT_PUBLIC_SHOW_CONTACT=false            # hide the contact entirely (e.g. when showcasing)
+NEXT_PUBLIC_CONTACT_EMAIL=hello@constel.ai # override the displayed address
+```
+
+When `NEXT_PUBLIC_SHOW_CONTACT=false`, the contact is not rendered and the address is
+dropped from the production bundle (build-time, so rebuild after changing it).
+
 - Local dev: `npm run dev` → <http://localhost:3000/laptops>.
 - Docker: rebuild the image (the key is inlined at **build** time — a restart is not enough):
   ```bash
