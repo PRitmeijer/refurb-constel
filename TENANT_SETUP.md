@@ -224,12 +224,17 @@ NEXT_PUBLIC_STELLA_WIDGET_KEY=wk_live_…   # the key from Phase 6
 Optional banner contact (shown as `Contact: hello@constel.ai` in the top banner):
 
 ```bash
-NEXT_PUBLIC_SHOW_CONTACT=false            # hide the contact entirely (e.g. when showcasing)
+NEXT_PUBLIC_SHOW_CONTACT=true             # default; keep "true" so the live site has an outreach address
 NEXT_PUBLIC_CONTACT_EMAIL=hello@constel.ai # override the displayed address
 ```
 
-When `NEXT_PUBLIC_SHOW_CONTACT=false`, the contact is not rendered and the address is
-dropped from the production bundle (build-time, so rebuild after changing it).
+- `NEXT_PUBLIC_SHOW_CONTACT=false` hides the contact in **every** build and drops the
+  address from the shipped bundle (build-time, so rebuild after changing it).
+- To keep the contact for real visitors on a single deployment (e.g. `refurb.constel.ai`)
+  but present a **clean view during an internal showcase**, leave it `true` and open the
+  site once with `?contact=off`. That hides it for the rest of the browser session only
+  (persists across navigation, resets when the tab is closed); `?contact=on` re-enables it.
+  Real visitors are unaffected.
 
 - Local dev: `npm run dev` → <http://localhost:3000/laptops>.
 - Docker: rebuild the image (the key is inlined at **build** time — a restart is not enough):
